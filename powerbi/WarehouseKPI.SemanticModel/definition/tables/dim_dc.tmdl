@@ -1,0 +1,58 @@
+table dim_dc
+	lineageTag: a52ae441-dc41-5a57-86b2-e3e34835faad
+
+	column DCKey
+		dataType: int64
+		isHidden
+		lineageTag: aaa19274-30c8-519b-a94e-3f721c7b80b6
+		summarizeBy: none
+		sourceColumn: DCKey
+
+	column DCCode
+		dataType: string
+		lineageTag: dc27ce8b-f893-55b1-bfe4-811319a9cbf7
+		summarizeBy: none
+		sourceColumn: DCCode
+
+	column DCName
+		dataType: string
+		lineageTag: a4dd6cf8-c8d2-53e0-9d6a-dbfe785f8d14
+		summarizeBy: none
+		sourceColumn: DCName
+
+	column Region
+		dataType: string
+		lineageTag: ef365d78-d1a0-58dc-8fad-20742bf06b2f
+		summarizeBy: none
+		sourceColumn: Region
+
+	column SquareFeet
+		dataType: int64
+		formatString: #,0
+		lineageTag: b42ed888-f8a9-5c42-923e-e24010bd8466
+		summarizeBy: none
+		sourceColumn: SquareFeet
+
+	column ManagerEmail
+		dataType: string
+		isHidden
+		lineageTag: 79c6e4ca-2f8e-58fe-937e-b1cdcfa91eca
+		summarizeBy: none
+		sourceColumn: ManagerEmail
+
+	column RegionDirectorEmail
+		dataType: string
+		isHidden
+		lineageTag: 86486fb9-ad1a-5f0e-bc51-3eee4329f978
+		summarizeBy: none
+		sourceColumn: RegionDirectorEmail
+
+	partition dim_dc = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document ( File.Contents ( DataFolder & "dim_dc.csv" ), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv] ),
+				    Promoted = Table.PromoteHeaders ( Source, [PromoteAllScalars = true] ),
+				    Typed = Table.TransformColumnTypes ( Promoted, {{"DCKey", Int64.Type}, {"DCCode", type text}, {"DCName", type text}, {"Region", type text}, {"SquareFeet", Int64.Type}, {"ManagerEmail", type text}, {"RegionDirectorEmail", type text}}, "en-US" )
+				in
+				    Typed

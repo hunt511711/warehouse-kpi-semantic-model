@@ -1,0 +1,61 @@
+table fact_labor
+	lineageTag: 9ae3301d-4028-5267-b3b1-b6cb4f3a7f4c
+
+	column DateKey
+		dataType: int64
+		isHidden
+		lineageTag: 34d5f9db-a23a-59b2-90c8-c300249cf6b6
+		summarizeBy: none
+		sourceColumn: DateKey
+
+	column DCKey
+		dataType: int64
+		isHidden
+		lineageTag: cc8a4048-0538-5de4-858e-da4790e688b8
+		summarizeBy: none
+		sourceColumn: DCKey
+
+	column FunctionKey
+		dataType: int64
+		isHidden
+		lineageTag: aca18ecd-86a1-5179-97af-db4c362b75cd
+		summarizeBy: none
+		sourceColumn: FunctionKey
+
+	column RegularHours
+		dataType: double
+		isHidden
+		lineageTag: f9764fe0-66b0-5d4d-a6a5-cef7409c0f2d
+		summarizeBy: none
+		sourceColumn: RegularHours
+
+	column OvertimeHours
+		dataType: double
+		isHidden
+		lineageTag: f9705b45-47d0-5738-8e8e-ae2598b59b7e
+		summarizeBy: none
+		sourceColumn: OvertimeHours
+
+	column Headcount
+		dataType: int64
+		isHidden
+		lineageTag: b3ac0dc7-b966-56c7-9eab-7facbcf001ca
+		summarizeBy: none
+		sourceColumn: Headcount
+
+	column LaborCost
+		dataType: double
+		isHidden
+		lineageTag: fcd66064-6286-5a5c-93b0-c2e31b454518
+		summarizeBy: none
+		sourceColumn: LaborCost
+
+	partition fact_labor = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document ( File.Contents ( DataFolder & "fact_labor.csv" ), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv] ),
+				    Promoted = Table.PromoteHeaders ( Source, [PromoteAllScalars = true] ),
+				    Typed = Table.TransformColumnTypes ( Promoted, {{"DateKey", Int64.Type}, {"DCKey", Int64.Type}, {"FunctionKey", Int64.Type}, {"RegularHours", type number}, {"OvertimeHours", type number}, {"Headcount", Int64.Type}, {"LaborCost", Currency.Type}}, "en-US" )
+				in
+				    Typed

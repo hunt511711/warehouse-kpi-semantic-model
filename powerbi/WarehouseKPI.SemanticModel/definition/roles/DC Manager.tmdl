@@ -1,0 +1,5 @@
+/// Sees only the DC they manage.
+role 'DC Manager'
+	modelPermission: read
+
+	tablePermission dim_dc = [ManagerEmail] = USERPRINCIPALNAME ()

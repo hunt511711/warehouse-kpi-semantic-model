@@ -1,0 +1,31 @@
+table dim_function
+	lineageTag: 31491b7d-436b-5511-9cdb-22f50d754ec5
+
+	column FunctionKey
+		dataType: int64
+		isHidden
+		lineageTag: 5c0a9c40-e839-5bc4-952c-1b5ae502d042
+		summarizeBy: none
+		sourceColumn: FunctionKey
+
+	column Function
+		dataType: string
+		lineageTag: 54993b33-9421-5636-993b-2f720c1ccab0
+		summarizeBy: none
+		sourceColumn: Function
+
+	column IsDirect
+		dataType: boolean
+		lineageTag: 81bd37c9-4818-51e4-b92f-a903ea3432e9
+		summarizeBy: none
+		sourceColumn: IsDirect
+
+	partition dim_function = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document ( File.Contents ( DataFolder & "dim_function.csv" ), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv] ),
+				    Promoted = Table.PromoteHeaders ( Source, [PromoteAllScalars = true] ),
+				    Typed = Table.TransformColumnTypes ( Promoted, {{"FunctionKey", Int64.Type}, {"Function", type text}, {"IsDirect", type logical}}, "en-US" )
+				in
+				    Typed

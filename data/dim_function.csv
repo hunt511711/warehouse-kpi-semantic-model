@@ -1,0 +1,5 @@
+FunctionKey,Function,IsDirect
+1,Receiving,True
+2,Picking,True
+3,Shipping,True
+4,Indirect,False

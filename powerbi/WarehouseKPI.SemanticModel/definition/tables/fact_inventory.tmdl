@@ -1,0 +1,47 @@
+table fact_inventory
+	lineageTag: 9e3bc6fc-aef2-5e24-b5b6-061e52ab43c9
+
+	column WeekEndDateKey
+		dataType: int64
+		isHidden
+		lineageTag: 0e34e3a8-16ef-507c-ab0c-839be8e60907
+		summarizeBy: none
+		sourceColumn: WeekEndDateKey
+
+	column DCKey
+		dataType: int64
+		isHidden
+		lineageTag: 01128863-945e-58b7-8db1-56b37fd03c1b
+		summarizeBy: none
+		sourceColumn: DCKey
+
+	column DeptKey
+		dataType: int64
+		isHidden
+		lineageTag: cf2e404b-e669-5bbe-b1b5-02cd5657278f
+		summarizeBy: none
+		sourceColumn: DeptKey
+
+	column OnHandCost
+		dataType: double
+		isHidden
+		lineageTag: d87e071c-b408-54b1-bdaf-81347356e29c
+		summarizeBy: none
+		sourceColumn: OnHandCost
+
+	column OnHandUnits
+		dataType: int64
+		isHidden
+		lineageTag: 87a9be01-e8b1-5095-9f30-749a6e0cb7c2
+		summarizeBy: none
+		sourceColumn: OnHandUnits
+
+	partition fact_inventory = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document ( File.Contents ( DataFolder & "fact_inventory.csv" ), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv] ),
+				    Promoted = Table.PromoteHeaders ( Source, [PromoteAllScalars = true] ),
+				    Typed = Table.TransformColumnTypes ( Promoted, {{"WeekEndDateKey", Int64.Type}, {"DCKey", Int64.Type}, {"DeptKey", Int64.Type}, {"OnHandCost", Currency.Type}, {"OnHandUnits", Int64.Type}}, "en-US" )
+				in
+				    Typed

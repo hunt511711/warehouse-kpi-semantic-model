@@ -1,0 +1,3 @@
+/// Folder that holds the CSV files. Keep the trailing backslash.
+expression DataFolder = "C:\\portfolio\\warehouse-kpi-semantic-model\\data\\" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	lineageTag: dd3086ab-70d8-55c5-8591-613f89e6c4cf

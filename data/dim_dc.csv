@@ -1,0 +1,7 @@
+DCKey,DCCode,DCName,Region,SquareFeet,ManagerEmail,RegionDirectorEmail
+1,DC01,DC01 Riverton,Central,820000,dc01.manager@example.com,central.director@example.com
+2,DC02,DC02 Maple Falls,East,610000,dc02.manager@example.com,east.director@example.com
+3,DC03,DC03 Copper Ridge,West,540000,dc03.manager@example.com,west.director@example.com
+4,DC04,DC04 Harbor Point,East,700000,dc04.manager@example.com,east.director@example.com
+5,DC05,DC05 Prairie Glen,Central,450000,dc05.manager@example.com,central.director@example.com
+6,DC06,DC06 Sunmesa,Southwest,500000,dc06.manager@example.com,southwest.director@example.com

@@ -1,0 +1,5 @@
+/// Sees every DC in their region.
+role 'Regional Director'
+	modelPermission: read
+
+	tablePermission dim_dc = [RegionDirectorEmail] = USERPRINCIPALNAME ()

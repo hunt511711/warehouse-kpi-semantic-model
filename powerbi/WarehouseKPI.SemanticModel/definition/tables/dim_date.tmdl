@@ -1,0 +1,129 @@
+table dim_date
+	lineageTag: 9d24a1b5-3eb5-5614-8a7a-a730676e585e
+	dataCategory: Time
+
+	column DateKey
+		dataType: int64
+		isHidden
+		lineageTag: 99621cca-712d-5f93-ab4a-5e3e87573bdd
+		summarizeBy: none
+		sourceColumn: DateKey
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: yyyy-mm-dd
+		lineageTag: a6309b9d-46d4-5e81-a5cb-874136574c59
+		summarizeBy: none
+		sourceColumn: Date
+
+	column Year
+		dataType: int64
+		lineageTag: 11310f08-8efa-55a3-806d-36b5b4537fd5
+		summarizeBy: none
+		sourceColumn: Year
+
+	column MonthNum
+		dataType: int64
+		isHidden
+		lineageTag: 027da850-4f2c-5072-aa19-d6fc25e7e8df
+		summarizeBy: none
+		sourceColumn: MonthNum
+
+	column MonthName
+		dataType: string
+		lineageTag: 3e34c62c-750a-5a15-8019-450ce7f97341
+		summarizeBy: none
+		sourceColumn: MonthName
+		sortByColumn: MonthNum
+
+	column DayOfWeek
+		dataType: string
+		lineageTag: 3bfe0e58-2e38-5282-837c-862659e3a80a
+		summarizeBy: none
+		sourceColumn: DayOfWeek
+		sortByColumn: DayOfWeekNum
+
+	column DayOfWeekNum
+		dataType: int64
+		isHidden
+		lineageTag: 556fe0ef-8c6c-5f5d-9866-63b6132bf0f4
+		summarizeBy: none
+		sourceColumn: DayOfWeekNum
+
+	column IsWorkday
+		dataType: boolean
+		lineageTag: 82bc5116-a194-5046-83a3-eff6fb345f96
+		summarizeBy: none
+		sourceColumn: IsWorkday
+
+	column FiscalYearNum
+		dataType: int64
+		isHidden
+		lineageTag: 43cfa41a-1351-5135-b35a-4e770fc44ddd
+		summarizeBy: none
+		sourceColumn: FiscalYearNum
+
+	column FiscalYear
+		dataType: string
+		lineageTag: d6351437-39f9-5af6-9ae2-5a8b8b0d5a1d
+		summarizeBy: none
+		sourceColumn: FiscalYear
+		sortByColumn: FiscalYearNum
+
+	column FiscalQuarter
+		dataType: string
+		lineageTag: 726a16a5-c6b4-58d4-8ef8-c25bdf99a23e
+		summarizeBy: none
+		sourceColumn: FiscalQuarter
+
+	column FiscalPeriod
+		dataType: int64
+		isHidden
+		lineageTag: 5e1511dd-592e-5960-b586-cb6f29f2c738
+		summarizeBy: none
+		sourceColumn: FiscalPeriod
+
+	column FiscalPeriodLabel
+		dataType: string
+		lineageTag: 1eca0092-4cdc-5a7b-be39-5ab221624090
+		summarizeBy: none
+		sourceColumn: FiscalPeriodLabel
+		sortByColumn: FiscalPeriod
+
+	column FiscalWeek
+		dataType: int64
+		lineageTag: 05db20d7-7349-596f-a4c3-21d1b92e9363
+		summarizeBy: none
+		sourceColumn: FiscalWeek
+
+	column FiscalYearPeriod
+		dataType: string
+		lineageTag: fc638212-fa6b-5c46-a3cc-bddfd424f339
+		summarizeBy: none
+		sourceColumn: FiscalYearPeriod
+		sortByColumn: FiscalYearPeriodSort
+
+	column FiscalYearPeriodSort
+		dataType: int64
+		isHidden
+		lineageTag: 70f0fa72-94cf-5536-8ebf-90df3aab8ef1
+		summarizeBy: none
+		sourceColumn: FiscalYearPeriodSort
+
+	column DateKeyPY
+		dataType: int64
+		isHidden
+		lineageTag: f56c13e5-2439-5677-80c0-01b38f194c57
+		summarizeBy: none
+		sourceColumn: DateKeyPY
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document ( File.Contents ( DataFolder & "dim_date.csv" ), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv] ),
+				    Promoted = Table.PromoteHeaders ( Source, [PromoteAllScalars = true] ),
+				    Typed = Table.TransformColumnTypes ( Promoted, {{"DateKey", Int64.Type}, {"Date", type date}, {"Year", Int64.Type}, {"MonthNum", Int64.Type}, {"MonthName", type text}, {"DayOfWeek", type text}, {"DayOfWeekNum", Int64.Type}, {"IsWorkday", type logical}, {"FiscalYearNum", Int64.Type}, {"FiscalYear", type text}, {"FiscalQuarter", type text}, {"FiscalPeriod", Int64.Type}, {"FiscalPeriodLabel", type text}, {"FiscalWeek", Int64.Type}, {"FiscalYearPeriod", type text}, {"FiscalYearPeriodSort", Int64.Type}, {"DateKeyPY", Int64.Type}}, "en-US" )
+				in
+				    Typed

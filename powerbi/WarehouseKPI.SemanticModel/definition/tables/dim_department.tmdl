@@ -1,0 +1,31 @@
+table dim_department
+	lineageTag: fdd4c7d6-748c-5c05-ab96-96aec2bd7c3c
+
+	column DeptKey
+		dataType: int64
+		isHidden
+		lineageTag: e405e040-8899-503e-b783-7ee5c822e962
+		summarizeBy: none
+		sourceColumn: DeptKey
+
+	column Department
+		dataType: string
+		lineageTag: 58534fed-f760-58b7-b1ee-1b5471b15031
+		summarizeBy: none
+		sourceColumn: Department
+
+	column HandlingClass
+		dataType: string
+		lineageTag: fd52f75f-9658-5936-8ec3-bc7519eb72ee
+		summarizeBy: none
+		sourceColumn: HandlingClass
+
+	partition dim_department = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document ( File.Contents ( DataFolder & "dim_department.csv" ), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv] ),
+				    Promoted = Table.PromoteHeaders ( Source, [PromoteAllScalars = true] ),
+				    Typed = Table.TransformColumnTypes ( Promoted, {{"DeptKey", Int64.Type}, {"Department", type text}, {"HandlingClass", type text}}, "en-US" )
+				in
+				    Typed

@@ -1,0 +1,13 @@
+DeptKey,Department,HandlingClass
+1,Hardware,Each
+2,Fasteners,Each
+3,Plumbing,Each
+4,Electrical,Each
+5,Paint & Sundries,Case
+6,Hand & Power Tools,Each
+7,Lawn & Garden,Case
+8,Outdoor Living,Bulk
+9,Housewares,Each
+10,Seasonal,Case
+11,Building Materials,Bulk
+12,Janitorial,Case

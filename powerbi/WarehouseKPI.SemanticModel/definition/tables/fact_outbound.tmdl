@@ -1,0 +1,82 @@
+table fact_outbound
+	lineageTag: f07221e5-0885-5688-aa10-bdf12fa4aede
+
+	column DateKey
+		dataType: int64
+		isHidden
+		lineageTag: 89ca356b-25a6-5526-a37e-0585437ddca1
+		summarizeBy: none
+		sourceColumn: DateKey
+
+	column DCKey
+		dataType: int64
+		isHidden
+		lineageTag: 5686845c-4b75-52f5-8c2e-345951603e01
+		summarizeBy: none
+		sourceColumn: DCKey
+
+	column DeptKey
+		dataType: int64
+		isHidden
+		lineageTag: e8da018b-6bab-571b-9693-77583c3002b4
+		summarizeBy: none
+		sourceColumn: DeptKey
+
+	column Orders
+		dataType: int64
+		isHidden
+		lineageTag: ca31bf7b-4a6a-56b9-bdeb-59a3db75c73b
+		summarizeBy: none
+		sourceColumn: Orders
+
+	column LinesOrdered
+		dataType: int64
+		isHidden
+		lineageTag: 87f7f29a-7f56-51e2-ad80-b4b2e29c8430
+		summarizeBy: none
+		sourceColumn: LinesOrdered
+
+	column LinesShipped
+		dataType: int64
+		isHidden
+		lineageTag: 5b72dc5a-64b6-598d-933c-80bcd504e265
+		summarizeBy: none
+		sourceColumn: LinesShipped
+
+	column LinesShippedOnTime
+		dataType: int64
+		isHidden
+		lineageTag: bc5817db-88ee-561f-a2c0-9140fbce7b67
+		summarizeBy: none
+		sourceColumn: LinesShippedOnTime
+
+	column UnitsShipped
+		dataType: int64
+		isHidden
+		lineageTag: b31562be-f04e-5d26-a0e2-d83793921a12
+		summarizeBy: none
+		sourceColumn: UnitsShipped
+
+	column CubeShipped
+		dataType: double
+		isHidden
+		lineageTag: 035ee846-5583-5f52-a083-573412638412
+		summarizeBy: none
+		sourceColumn: CubeShipped
+
+	column ExtCost
+		dataType: double
+		isHidden
+		lineageTag: 44042563-0f33-5cb8-975b-fe82ad218a00
+		summarizeBy: none
+		sourceColumn: ExtCost
+
+	partition fact_outbound = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document ( File.Contents ( DataFolder & "fact_outbound.csv" ), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv] ),
+				    Promoted = Table.PromoteHeaders ( Source, [PromoteAllScalars = true] ),
+				    Typed = Table.TransformColumnTypes ( Promoted, {{"DateKey", Int64.Type}, {"DCKey", Int64.Type}, {"DeptKey", Int64.Type}, {"Orders", Int64.Type}, {"LinesOrdered", Int64.Type}, {"LinesShipped", Int64.Type}, {"LinesShippedOnTime", Int64.Type}, {"UnitsShipped", Int64.Type}, {"CubeShipped", type number}, {"ExtCost", Currency.Type}}, "en-US" )
+				in
+				    Typed

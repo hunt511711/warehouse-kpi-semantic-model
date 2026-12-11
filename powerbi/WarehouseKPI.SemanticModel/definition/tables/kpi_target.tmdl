@@ -1,0 +1,55 @@
+table kpi_target
+	lineageTag: 900d0980-bbde-5fc1-a7f7-b3e69968fdf4
+	isHidden
+
+	column DCKey
+		dataType: int64
+		lineageTag: a027e1f4-8ef5-5355-89c0-88cecda18b61
+		summarizeBy: none
+		sourceColumn: DCKey
+
+	column FiscalYearNum
+		dataType: int64
+		lineageTag: 3d8a4668-b5d0-548b-97b1-fcc55a835792
+		summarizeBy: none
+		sourceColumn: FiscalYearNum
+
+	column LinesPerHourTarget
+		dataType: double
+		lineageTag: d5a81a51-319c-5b86-8861-6deb281d6ae2
+		summarizeBy: none
+		sourceColumn: LinesPerHourTarget
+
+	column FillRateTarget
+		dataType: double
+		lineageTag: 0aea221c-a3f6-5b92-b661-ee2617451198
+		summarizeBy: none
+		sourceColumn: FillRateTarget
+
+	column OnTimeTarget
+		dataType: double
+		lineageTag: b2642cc4-d4a2-5ef2-b86d-a5b849821f37
+		summarizeBy: none
+		sourceColumn: OnTimeTarget
+
+	column OvertimePctTarget
+		dataType: double
+		lineageTag: 94679cde-0164-5475-8740-aa4fd988c982
+		summarizeBy: none
+		sourceColumn: OvertimePctTarget
+
+	column DockToStockHoursTarget
+		dataType: double
+		lineageTag: ef0d5838-2836-5fba-9d75-afbd44a477b5
+		summarizeBy: none
+		sourceColumn: DockToStockHoursTarget
+
+	partition kpi_target = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document ( File.Contents ( DataFolder & "kpi_target.csv" ), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv] ),
+				    Promoted = Table.PromoteHeaders ( Source, [PromoteAllScalars = true] ),
+				    Typed = Table.TransformColumnTypes ( Promoted, {{"DCKey", Int64.Type}, {"FiscalYearNum", Int64.Type}, {"LinesPerHourTarget", type number}, {"FillRateTarget", type number}, {"OnTimeTarget", type number}, {"OvertimePctTarget", type number}, {"DockToStockHoursTarget", type number}}, "en-US" )
+				in
+				    Typed

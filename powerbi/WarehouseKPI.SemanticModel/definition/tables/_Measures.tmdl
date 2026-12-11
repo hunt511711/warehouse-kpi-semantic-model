@@ -1,0 +1,278 @@
+table _Measures
+	lineageTag: fc9ca5d7-cc3a-5036-949f-99e79a3c370f
+
+	/// Customer orders shipped.
+	measure Orders = SUM ( fact_outbound[Orders] )
+		formatString: #,0
+		displayFolder: 1 Volume
+		lineageTag: e2c24f6a-db23-50f7-a22a-39871caa965a
+
+	/// Order lines requested by customers.
+	measure 'Lines Ordered' = SUM ( fact_outbound[LinesOrdered] )
+		formatString: #,0
+		displayFolder: 1 Volume
+		lineageTag: eca660ab-befa-53f1-ac0c-9e8f8358c3cd
+
+	/// Order lines picked and shipped.
+	measure 'Lines Shipped' = SUM ( fact_outbound[LinesShipped] )
+		formatString: #,0
+		displayFolder: 1 Volume
+		lineageTag: 27d900b0-7331-5ba9-b3ae-ec538ca8d6c3
+
+	/// Selling units shipped.
+	measure 'Units Shipped' = SUM ( fact_outbound[UnitsShipped] )
+		formatString: #,0
+		displayFolder: 1 Volume
+		lineageTag: 44b8064b-81bb-5b5b-8b76-b90500dd0621
+
+	/// Cubic feet shipped.
+	measure 'Cube Shipped' = SUM ( fact_outbound[CubeShipped] )
+		formatString: #,0
+		displayFolder: 1 Volume
+		lineageTag: 9998a488-0fe6-5763-92c1-a33f7541af52
+
+	/// Purchase order lines received.
+	measure 'Lines Received' = SUM ( fact_inbound[LinesReceived] )
+		formatString: #,0
+		displayFolder: 1 Volume
+		lineageTag: f2717bbb-2b57-5c4f-b831-61427ef04fda
+
+	/// Extended cost of goods shipped.
+	measure 'COGS Shipped' = SUM ( fact_outbound[ExtCost] )
+		formatString: $#,0
+		displayFolder: 1 Volume
+		lineageTag: 75adc3bc-7ae4-5c7f-9952-6f5a41c55095
+
+	/// Share of ordered lines that shipped. Line fill rate.
+	measure 'Fill Rate %' = DIVIDE ( [Lines Shipped], [Lines Ordered] )
+		formatString: 0.0%
+		displayFolder: 2 Service
+		lineageTag: e1f7a9b4-2c39-5707-9abb-eae5fbc749f3
+
+	/// Share of shipped lines that left on the scheduled day.
+	measure 'On-Time Ship %' = DIVIDE ( SUM ( fact_outbound[LinesShippedOnTime] ), [Lines Shipped] )
+		formatString: 0.0%
+		displayFolder: 2 Service
+		lineageTag: b8e61f54-92ba-584b-90fc-5a26376c23a9
+
+	/// Hours from receipt to putaway, weighted by lines received.
+	measure 'Dock to Stock Hrs' =
+			DIVIDE (
+				SUMX ( fact_inbound, fact_inbound[DockToStockHours] * fact_inbound[LinesReceived] ),
+				[Lines Received]
+			)
+		formatString: 0.0
+		displayFolder: 2 Service
+		lineageTag: 9ade56c6-bb51-5f79-8b5c-daef07aed068
+
+	/// All paid hours.
+	measure 'Total Hours' = SUM ( fact_labor[RegularHours] ) + SUM ( fact_labor[OvertimeHours] )
+		formatString: #,0
+		displayFolder: 3 Labor
+		lineageTag: dbe3fbe7-1b6f-5de4-a166-379d89b88819
+
+	/// Hours in receiving, picking and shipping.
+	measure 'Direct Hours' = CALCULATE ( [Total Hours], dim_function[IsDirect] = TRUE () )
+		formatString: #,0
+		displayFolder: 3 Labor
+		lineageTag: 95591e96-abdf-599a-a750-a65a947301f2
+
+	/// Paid overtime hours.
+	measure 'Overtime Hours' = SUM ( fact_labor[OvertimeHours] )
+		formatString: #,0
+		displayFolder: 3 Labor
+		lineageTag: 7fa3d2b6-80f7-53fe-9c50-052da7075ccf
+
+	/// Overtime share of paid hours.
+	measure 'Overtime %' = DIVIDE ( [Overtime Hours], [Total Hours] )
+		formatString: 0.0%
+		displayFolder: 3 Labor
+		lineageTag: f0df0d96-b9ba-5bea-830e-76658ea66327
+
+	/// Wages including overtime premium.
+	measure 'Labor Cost' = SUM ( fact_labor[LaborCost] )
+		formatString: $#,0
+		displayFolder: 3 Labor
+		lineageTag: 347ccf0a-4ef3-5448-955d-51bcddacd005
+
+	/// Average people scheduled per working day.
+	measure 'Avg Daily Headcount' = AVERAGEX ( VALUES ( dim_date[DateKey] ), CALCULATE ( SUM ( fact_labor[Headcount] ) ) )
+		formatString: #,0
+		displayFolder: 3 Labor
+		lineageTag: 4641cd63-f8f9-5c52-8fba-502a8094b2c3
+
+	/// Headline productivity KPI: shipped lines per direct labor hour.
+	measure 'Lines per Direct Hour' = DIVIDE ( [Lines Shipped], [Direct Hours] )
+		formatString: 0.0
+		displayFolder: 4 Productivity
+		lineageTag: 84e4a1e3-e253-58ae-87b1-08677946649a
+
+	/// Units per direct hour.
+	measure 'Units per Direct Hour' = DIVIDE ( [Units Shipped], [Direct Hours] )
+		formatString: 0.0
+		displayFolder: 4 Productivity
+		lineageTag: 43ad5c35-d704-5af6-bf14-ae21dd37ec46
+
+	/// All labor cost per shipped line.
+	measure 'Labor Cost per Line' = DIVIDE ( [Labor Cost], [Lines Shipped] )
+		formatString: $0.000
+		displayFolder: 4 Productivity
+		lineageTag: 608d0752-8ce9-5771-be81-8ca24c0e6ca1
+
+	/// Average of weekly on-hand snapshots in the period.
+	measure 'Avg Inventory Cost' =
+			AVERAGEX (
+				VALUES ( fact_inventory[WeekEndDateKey] ),
+				CALCULATE ( SUM ( fact_inventory[OnHandCost] ) )
+			)
+		formatString: $#,0
+		displayFolder: 5 Inventory
+		lineageTag: 68ce8260-84a0-55e2-9290-230101bbac7c
+
+	/// Annualized COGS divided by average inventory at cost.
+	measure 'Inventory Turns' =
+			VAR _days = COUNTROWS ( dim_date )
+			VAR _annualCOGS = DIVIDE ( [COGS Shipped] * 364, _days )
+			RETURN
+				DIVIDE ( _annualCOGS, [Avg Inventory Cost] )
+		formatString: 0.0
+		displayFolder: 5 Inventory
+		lineageTag: 1e003944-7f39-5818-b412-4e706baa7982
+
+	/// 52 weeks divided by turns.
+	measure 'Weeks of Supply' = DIVIDE ( 52, [Inventory Turns] )
+		formatString: 0.0
+		displayFolder: 5 Inventory
+		lineageTag: ca875f19-2441-532b-a161-db7d9ec0a366
+
+	/// Target lines per direct hour, weighted by each DC's hours so roll-ups stay fair.
+	measure 'Lines per Hour Target' =
+			VAR _fy = MAX ( dim_date[FiscalYearNum] )
+			VAR _weighted =
+				SUMX (
+					VALUES ( dim_dc[DCKey] ),
+					[Direct Hours]
+						* CALCULATE ( MAX ( kpi_target[LinesPerHourTarget] ), kpi_target[FiscalYearNum] = _fy )
+				)
+			RETURN
+				DIVIDE ( _weighted, [Direct Hours] )
+		formatString: 0.0
+		displayFolder: 6 Targets
+		lineageTag: 4c05b220-3756-59d0-af75-68387c7b9c53
+
+	/// How far productivity is above (+) or below (-) target.
+	measure 'Lines per Hour vs Target %' = DIVIDE ( [Lines per Direct Hour], [Lines per Hour Target] ) - 1
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 6 Targets
+		lineageTag: ad756ef8-d8d3-5602-b753-13251be5d8f3
+
+	/// Line fill rate goal.
+	measure 'Fill Rate Target' =
+			VAR _fy = MAX ( dim_date[FiscalYearNum] )
+			RETURN
+				CALCULATE ( AVERAGE ( kpi_target[FillRateTarget] ), kpi_target[FiscalYearNum] = _fy )
+		formatString: 0.0%
+		displayFolder: 6 Targets
+		lineageTag: 7e5a25e9-1089-5d25-9845-eda519ae8aa3
+
+	/// Overtime ceiling.
+	measure 'Overtime % Target' =
+			VAR _fy = MAX ( dim_date[FiscalYearNum] )
+			RETURN
+				CALCULATE ( AVERAGE ( kpi_target[OvertimePctTarget] ), kpi_target[FiscalYearNum] = _fy )
+		formatString: 0.0%
+		displayFolder: 6 Targets
+		lineageTag: dcb2f6dc-f40e-55af-971b-d73553ca56fb
+
+	/// Text status for scorecards: On target, Watch (within 5%), Below target.
+	measure 'Productivity Status' =
+			VAR _v = [Lines per Hour vs Target %]
+			RETURN
+				SWITCH (
+					TRUE (),
+					ISBLANK ( _v ), BLANK (),
+					_v >= 0, "On target",
+					_v >= -0.05, "Watch",
+					"Below target"
+				)
+		displayFolder: 6 Targets
+		lineageTag: edaa9713-bd97-5142-aff7-548c586d0d12
+
+	/// Same fiscal days last year (364 days back), so weekdays line up.
+	measure 'Lines Shipped PY' =
+			CALCULATE (
+				[Lines Shipped],
+				REMOVEFILTERS ( dim_date ),
+				TREATAS ( VALUES ( dim_date[DateKeyPY] ), dim_date[DateKey] )
+			)
+		formatString: #,0
+		displayFolder: 7 Time Intelligence
+		lineageTag: 7475657e-887e-5acf-b5c4-1eff17255b12
+
+	/// Year-over-year change in lines shipped.
+	measure 'Lines Shipped YoY %' = DIVIDE ( [Lines Shipped] - [Lines Shipped PY], [Lines Shipped PY] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 7 Time Intelligence
+		lineageTag: c4fb52c7-fae1-5beb-81b1-e24ce92973d7
+
+	/// Productivity for the same fiscal days last year.
+	measure 'Lines per Direct Hour PY' =
+			CALCULATE (
+				[Lines per Direct Hour],
+				REMOVEFILTERS ( dim_date ),
+				TREATAS ( VALUES ( dim_date[DateKeyPY] ), dim_date[DateKey] )
+			)
+		formatString: 0.0
+		displayFolder: 7 Time Intelligence
+		lineageTag: 6a74fab7-198e-5687-8302-4cfa32e2c084
+
+	/// Change in lines per hour versus last year.
+	measure 'Lines per Direct Hour YoY' = [Lines per Direct Hour] - [Lines per Direct Hour PY]
+		formatString: +0.0;-0.0;0.0
+		displayFolder: 7 Time Intelligence
+		lineageTag: 22ae63f6-110f-5b5e-8dd6-eb8e78334491
+
+	/// Fiscal year to date on the 4-4-5 calendar.
+	measure 'Lines Shipped FYTD' =
+			VAR _fy = MAX ( dim_date[FiscalYearNum] )
+			VAR _last = MAX ( dim_date[Date] )
+			RETURN
+				CALCULATE (
+					[Lines Shipped],
+					REMOVEFILTERS ( dim_date ),
+					dim_date[FiscalYearNum] = _fy,
+					dim_date[Date] <= _last
+				)
+		formatString: #,0
+		displayFolder: 7 Time Intelligence
+		lineageTag: 9e6da226-b970-56cd-b406-cd1575d706fa
+
+	/// Fiscal-year-to-date productivity.
+	measure 'Lines per Direct Hour FYTD' =
+			VAR _fy = MAX ( dim_date[FiscalYearNum] )
+			VAR _last = MAX ( dim_date[Date] )
+			RETURN
+				CALCULATE (
+					[Lines per Direct Hour],
+					REMOVEFILTERS ( dim_date ),
+					dim_date[FiscalYearNum] = _fy,
+					dim_date[Date] <= _last
+				)
+		formatString: 0.0
+		displayFolder: 7 Time Intelligence
+		lineageTag: 0b79c73c-5de7-5399-8093-6bf814cf150c
+
+	column Placeholder
+		dataType: int64
+		isHidden
+		lineageTag: ca706121-ea8a-55d6-82d8-051776ec5678
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = #table ( type table [Placeholder = Int64.Type], {} )
+				in
+				    Source

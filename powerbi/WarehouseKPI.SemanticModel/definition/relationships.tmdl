@@ -1,0 +1,47 @@
+relationship fa2c3026-27b3-543e-9242-79fa8814cc80
+	fromColumn: fact_outbound.DateKey
+	toColumn: dim_date.DateKey
+
+relationship cde98ded-5a5b-5efe-a524-d467425d717a
+	fromColumn: fact_outbound.DCKey
+	toColumn: dim_dc.DCKey
+
+relationship 799a54d5-41b1-5a4b-b08d-efe72e47055f
+	fromColumn: fact_outbound.DeptKey
+	toColumn: dim_department.DeptKey
+
+relationship b2e0ab6b-ea1b-5678-8e26-4a5e61c2f4fd
+	fromColumn: fact_inbound.DateKey
+	toColumn: dim_date.DateKey
+
+relationship 01b30e41-72c0-5629-b100-cb4737d0a446
+	fromColumn: fact_inbound.DCKey
+	toColumn: dim_dc.DCKey
+
+relationship 918e8dae-3091-5139-ab91-4f28efefa505
+	fromColumn: fact_labor.DateKey
+	toColumn: dim_date.DateKey
+
+relationship 75de8962-ba0c-5214-8c3d-668c9f986c53
+	fromColumn: fact_labor.DCKey
+	toColumn: dim_dc.DCKey
+
+relationship 3026eb3a-2b47-546f-a1cc-efb5d913bf63
+	fromColumn: fact_labor.FunctionKey
+	toColumn: dim_function.FunctionKey
+
+relationship 3077ff8d-1bfd-5641-a408-0fc6a42ecee4
+	fromColumn: fact_inventory.WeekEndDateKey
+	toColumn: dim_date.DateKey
+
+relationship cf96557d-096d-5ced-9c35-5c9d667af74d
+	fromColumn: fact_inventory.DCKey
+	toColumn: dim_dc.DCKey
+
+relationship ca378871-bd46-5494-bebc-5b2e8ac34380
+	fromColumn: fact_inventory.DeptKey
+	toColumn: dim_department.DeptKey
+
+relationship ac0ccb66-dc3f-584a-bff2-a6816ffd7702
+	fromColumn: kpi_target.DCKey
+	toColumn: dim_dc.DCKey

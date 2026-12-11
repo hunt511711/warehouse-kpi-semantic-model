@@ -1,0 +1,54 @@
+table fact_inbound
+	lineageTag: 6dc2c1a3-f217-551b-82ce-c7f5bae68629
+
+	column DateKey
+		dataType: int64
+		isHidden
+		lineageTag: 1784e0be-82cc-5275-98fd-8e6181db03f3
+		summarizeBy: none
+		sourceColumn: DateKey
+
+	column DCKey
+		dataType: int64
+		isHidden
+		lineageTag: 68eee717-9274-583e-8d84-baf79c51e84f
+		summarizeBy: none
+		sourceColumn: DCKey
+
+	column POsReceived
+		dataType: int64
+		isHidden
+		lineageTag: 9f6b768e-7670-5096-839a-838bbb10fd54
+		summarizeBy: none
+		sourceColumn: POsReceived
+
+	column LinesReceived
+		dataType: int64
+		isHidden
+		lineageTag: 44bb0cbd-4958-5411-bc23-dab55fa35343
+		summarizeBy: none
+		sourceColumn: LinesReceived
+
+	column UnitsReceived
+		dataType: int64
+		isHidden
+		lineageTag: 6753d599-02ba-5da5-aed3-ba78e3e8fade
+		summarizeBy: none
+		sourceColumn: UnitsReceived
+
+	column DockToStockHours
+		dataType: double
+		isHidden
+		lineageTag: e3eac80b-6bfc-5f0d-9815-b2979925b178
+		summarizeBy: none
+		sourceColumn: DockToStockHours
+
+	partition fact_inbound = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document ( File.Contents ( DataFolder & "fact_inbound.csv" ), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv] ),
+				    Promoted = Table.PromoteHeaders ( Source, [PromoteAllScalars = true] ),
+				    Typed = Table.TransformColumnTypes ( Promoted, {{"DateKey", Int64.Type}, {"DCKey", Int64.Type}, {"POsReceived", Int64.Type}, {"LinesReceived", Int64.Type}, {"UnitsReceived", Int64.Type}, {"DockToStockHours", type number}}, "en-US" )
+				in
+				    Typed
